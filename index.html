@@ -1,0 +1,54 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>6つの足あと｜はこだてみらい館</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#112f2c;color:#173e36;font:16px/1.65 system-ui,sans-serif}main{max-width:540px;margin:auto;background:#f6f1df;min-height:100svh}header,footer{display:flex;align-items:center;justify-content:space-between;padding:12px 6%;font-size:13px;font-weight:bold}header{background:#103930;color:white}header b{color:#ffd381}article{padding:20px 6% 30px}h1,h2,p{margin:0 0 14px}h2{font-size:22px}small{display:block;font-size:13px}button,a{font:inherit;font-weight:bold;color:inherit;cursor:pointer;touch-action:manipulation;text-decoration:none}button{border:0;background:none;padding:0}button:active{transform:translateY(2px)}.btn,a{display:block;padding:14px 8px;background:#164d40;color:white;border-radius:12px;width:100%;margin:12px auto;text-align:center;box-shadow:0 4px #0a322b}.hot{background:#ffab39;color:#362706;box-shadow:0 4px #c66a19}.hero{position:relative;color:#fff4ce;background:#13483d;overflow:hidden;padding:24px 6% 115px}.hero svg{position:absolute;bottom:0;left:0;width:100%;height:140px}.hero h1{font:bold clamp(46px,14vw,74px)/.89 Impact,'Arial Black',sans-serif;letter-spacing:-.055em;margin:8px 0;position:relative;z-index:1}.hero strong{color:#ffb348}.tag{letter-spacing:2px;font-size:12px;font-weight:900}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:14px 0}.tile,.paper{background:#fffdf4;border:1px solid #d8d1b8;border-radius:13px;padding:10px 3px;box-shadow:0 3px #e3dcc4}.tile{position:relative;font:bold 13px system-ui}.tile svg{width:76%;height:76px;display:block;margin:5px auto;color:#647e70}.ok{background:#175544;color:#fff4ce}.ok svg{color:#ffbe57}.paper{padding:17px;margin:18px 0}.big{height:146px;display:block;margin:16px auto}.row{display:flex;justify-content:space-between;align-items:center}.bar{display:flex;gap:4px;margin:9px 0}.bar i{height:8px;border-radius:6px;flex:1;background:#ddd6c0}.bar .on{background:#ee8629}input{width:100%;padding:12px;font-size:21px;text-align:center;border-radius:9px;border:1px solid #859d8a}summary{cursor:pointer;font-weight:bold}details{margin:18px 0}#msg{color:#9c3909;font-weight:bold}footer{border-top:1px dashed #beb9a5}center{padding:18px 0}.seal{border:4px double;border-radius:50%;padding:26px 0;width:172px;margin:15px auto;font-size:26px;transform:rotate(-7deg);color:#aa480f;line-height:1.25}.slots{display:flex;gap:4px}.slots b{flex:1;background:#e5dcc2;text-align:center;padding:12px 0;border-radius:6px;font-size:21px}
+</style><main></main>
+<script>
+// 現地調整用。DEMO を false にすると実際のアンケートへ移動します。
+const DEMO=true, survey='https://form.run/@hakodate-miraikids-survey-2026w';
+const cm=[90,65,55,80,45,16], codes=['4813','7269','3158','6427','8531','2674'];
+const clues=['左右にひろがる太い３本。かかとも長いよ。','うしろにも小さなとんがりがあるよ。','横にひろく、王さまのかんむりみたい。','まんなかが太く長く、指のあいだに深いすきまが２つ。','細い３本が、フォークみたいにひろがるよ。','いちばん小さな足あと。先が２つに分かれているよ。'];
+const paths=[
+'M36 88Q33 68 22 53L8 16Q23 24 37 39Q37 14 50 2Q63 16 62 39Q76 21 92 16L76 55Q66 69 64 89Q50 105 36 88',
+'M35 77Q10 67 4 30Q14 30 30 41Q29 16 41 4Q52 11 53 37Q70 13 80 15L72 47Q86 36 98 40Q91 62 65 72L58 97L47 79Z',
+'M12 71Q7 56 3 29L2 14Q19 14 26 34Q26 16 38 10Q48 19 48 35Q58 15 68 13L70 39Q84 27 93 30Q93 44 78 55Q91 53 99 60Q94 77 66 85Q52 83 48 77Q24 87 12 71',
+'M28 82Q12 58 15 20Q31 30 34 50Q39 55 39 43Q36 18 50 1Q63 13 61 43Q61 55 66 50Q72 26 86 18Q89 63 68 88Q44 108 28 82',
+'M36 86L32 59Q10 36 6 9Q23 17 35 38Q40 43 41 36Q40 11 51 1Q61 18 60 37Q61 44 66 36Q82 14 94 12Q86 40 68 59L64 85Q52 107 36 86',
+'M31 86L33 32L48 3L49 45L68 12L64 72L43 96Q31 98 31 86'];
+const quiz=[
+['足あとを発見！ 先のとんがりは、いくつある？',['２つ','３つ','５つ'],1,'かかとの反対側を見てみよう。'],
+['ミニミニ恐竜博物館へ！ ティラノサウルスの骨格を見て、片方の前あしの大きな指を数えよう。',['２本','３本','４本'],0,'短い前あしを横から観察しよう。'],
+['足あと番号札の暗号表で、◆ ● ▲ を読もう。',['ほね','たまご','かせき'],2,'◆ は「か」。番号札の下を見てね。'],
+['04の番号札にある葉っぱの中に、たまごはいくつかくれている？',['２こ','３こ','４こ'],1,'白いたまごだけを数えよう。'],
+null,null];
+const key='hkm-dino26-'+DEMO, $=s=>document.querySelector(s),num=i=>'0'+(i+1), order=[0,1,2,3,4,5].sort((a,b)=>cm[a]-cm[b]);
+let state={},mem=false,pick=[],current=0;
+function read(){try{state=JSON.parse(localStorage.getItem(key))||state}catch{mem=true}}
+read();state.f??=[];state.d??=[];
+function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch{mem=true}}
+const icon=(i,c='big')=>'<svg class="'+c+'" viewBox="0 0 100 100"><path fill="currentColor" d="'+paths[i]+'"/></svg>';
+const btn=(t,f,h='')=>'<button class="btn '+h+'" onclick="'+f+'">'+t+'</button>';
+const hero=`<div class="hero"><div class="tag">みらいde恐竜アドベンチャー！</div><h1>DINO<br><strong>MISSION</strong><br>RALLY</h1>
+<svg viewBox="0 0 400 140" preserveAspectRatio="none"><circle cx="304" cy="67" r="66" fill="#ffb244"/><path fill="#58917a" d="M0 100L130 50 192 95 270 33 291 33 369 91 400 54V140H0"/><path fill="#103930" d="M0 94Q92 74 167 107Q264 122 400 75V140H0 M263 110L275 72Q283 59 314 60Q307 50 326 45L352 49 367 60 364 67 341 63 358 71 351 74 328 68 317 81 327 88 318 86 313 84 297 94 309 112 320 115 297 117 280 93 256 112 268 116 242 117 257 91Q201 95 174 62Q213 83 257 71Z"/><path fill="#ffbd52" d="M331 52l6 1-4 3Z"/><path fill="#f6f1df" d="M0 126L59 130 103 123 156 132 230 127 285 131 355 122 400 127V140H0"/></svg></div>`;
+function page(html,banner=false){$('main').innerHTML='<header>はこだてみらい館 <b>'+(DEMO?'体験デモ':'DINO MISSION RALLY')+'</b></header>'+(banner?hero:'')+'<article>'+(mem?'保存できません。通常ブラウザで開いてください。':'')+html+'<div id="msg" role="status"></div></article><footer><button onclick="home()">調査ファイル</button>'+(DEMO?'<button onclick="resetGame()">デモをやり直す</button>':'みらいde恐竜アドベンチャー！')+'</footer>';scrollTo(0,0)}
+function resetGame(){if(DEMO&&confirm('デモの記録を消しますか？')){state={f:[],d:[]};pick=[];save();intro()}}
+function intro(){page('<h2>６つの足あとに隠されたナゾ</h2>みらい館の床に、ふしぎな足あとが６つ！ 形を見くらべて、ひみつの言葉を見つけよう。'+btn('調査をはじめる　→','home()','hot')+'<small>足あとはどの順で探してもOK。立ち止まってから操作してね。最後に来館アンケートに答えると、景品の引換画面が開きます。</small>'+(DEMO?'<p class="paper">デモではQRを読まずに遊べます。アンケートの送信や景品交換は行いません。</p>':''),true)}
+function home(){read();if(state.report)return ticket();if(state.final)return report();state.started=true;save();let n=state.d.length;page('<div class="tag">FIELD NOTES　 /　調査ファイル</div><div class="row"><b>足あとの調査</b><b>'+n+' / 6</b></div><div class="bar">'+order.map((_,j)=>'<i class="'+(j<n?'on':'')+'"></i>').join('')+'</div><p>気になる形をタップして、探すヒントを見よう！</p><div class="grid">'+paths.map((_,i)=>{let done=state.d.includes(i);return '<button class="tile '+(done?'ok':'')+'" onclick="spot('+i+')">No. '+num(i)+icon(i,'foot')+(done?'✓ '+cm[i]+' cm':state.f.includes(i)?'調査中':'さがす')+'</button>'}).join('')+'</div>'+(n===6?btn('最後のナゾを解く　→','pick=[];last()','hot'):'<div class="paper">🔒　あと'+(6-n)+'つで最後のナゾが開くよ</div>')+'<small>足あとのそばのQRをスマホのカメラで読み取ろう。読み取れないときは、形を選んで４桁の番号を入力してね。<br>※ 長さは館内のモチーフのものです。'+(DEMO?'（仮の値）':'')+'</small>')}
+function spot(i){current=i;let html='<div class="tag">FOOTPRINT　 /　'+num(i)+'</div>'+icon(i);if(state.d.includes(i))return page(html+'<h2>調査完了！　約 '+cm[i]+' cm</h2>'+clues[i]+btn('調査ファイルへ','home()','hot'));
+if(!state.f.includes(i))return page(html+'<h2>この足あとをさがせ！</h2>'+clues[i]+'<div class="paper">見つけたらQRを読み取るか、番号札の調査コードを入れてね。<input aria-label="調査コード" id="code" placeholder="４桁の番号" inputmode="numeric" maxlength="4">'+btn('番号で登録','findCode()')+'</div>'+(DEMO?btn('デモで発見する','discover(current)','hot'):''));
+let q=quiz[i];if(!q)return finish(i);page(html+'<h2>'+q[0]+'</h2>'+q[1].map((t,k)=>btn(t,'answer('+k+')')).join('')+'<details><summary>ヒントを見る</summary>'+q[3]+'</details>'+(DEMO?'<small>デモ用の手がかり　'+['先は３つ','大きな指は２本','◆か ●せ ▲き','葉・卵・葉・卵・卵'][i]+'</small>':''))}
+function findCode(){let i=codes.indexOf($('#code').value.normalize('NFKC'));if(i<0)return $('#msg').textContent='番号札をもう一度見てね。';discover(i)}
+function discover(i){read();if(state.final)return home();state.started=true;if(!state.f.includes(i))state.f.push(i);save();spot(i)}
+function answer(k){if(quiz[current][2]===k)finish(current);else $('#msg').textContent='おしい！ もう一度見てみよう。'}
+function finish(i){read();if(!state.d.includes(i))state.d.push(i);save();spot(i)}
+function last(){page('<div class="tag">FINAL MISSION</div><h2>短い足あとからタップ！</h2><div class="slots">'+order.map((_,j)=>'<b>'+(pick[j]!=null?'だいぼうけん'[j]:'？')+'</b>').join('')+'</div><div class="grid">'+cm.map((x,i)=>'<button class="tile '+(pick.includes(i)?'ok':'')+'" onclick="choose('+i+')">'+num(i)+icon(i,'foot')+x+' cm</button>').join('')+'</div>')}
+function choose(i){if(i!==order[pick.length])return $('#msg').textContent='まだ選んでいない中で、いちばん短いのはどれかな？';pick.push(i);last();if(pick.length===6){state.final=true;save();report()}}
+function report(){page('<center class="tag">ひみつの言葉</center><div class="slots">'+[...'だいぼうけん'].map(x=>'<b>'+x+'</b>').join('')+'</div><h2 style="margin-top:22px">最後の任務　調査報告</h2>６つの足あとを調べたね！ ここからはおうちの人と一緒に、今日の体験を教えてね。'+(DEMO?btn('デモのアンケートへ','mock()','hot'):'<a class="hot" href="'+survey+'" onclick="state.sent=true;save()">来館アンケートに答える</a><small>同じブラウザで回答してください。送信後に戻れないときは、再回答せずに受付へお声がけください。</small>'))}
+function mock(){if(DEMO)page('<h2>調査報告の練習</h2>楽しかったのはどれかな？<p>回答は保存・送信されません。</p>'+['足あと探し','暗号を解く','長さくらべ'].map(x=>btn(x+'　→','complete()')).join(''))}
+function complete(){if(!state.final||(!DEMO&&!state.sent))return home();state.report=true;save();ticket()}
+function ticket(){page('<center><div class="tag">MISSION COMPLETE</div><div class="seal">恐竜調査隊<br>調査完了</div><h2>'+ (DEMO?'見本・引換不可':'はこだてみらい館')+'</h2>'+(state.used?'交換済み<br>'+state.used:'この画面を受付スタッフに見せてね。'+btn('スタッフ用　景品交換','exchange()'))+'</center>')}
+function exchange(){read();if(!state.used&&confirm('受付スタッフ専用です。交換済みにしますか？')&&confirm('景品をお渡ししましたか？ 取り消せません。')){state.used=new Date().toLocaleString('ja-JP');save()}ticket()}
+let u=new URL(location.href),id=codes.indexOf(u.searchParams.get('spot')),back=u.searchParams.has('thanks');
+if(id>=0||back)try{history.replaceState(null,'',location.pathname)}catch{}
+if(id>=0)discover(id);else if(back&&!DEMO&&state.sent)complete();else if(back&&!state.report)page('ご回答ありがとうございました。進捗が見つからない場合は再送信せず受付へお声がけください。');else if(state.started)home();else intro();
+addEventListener('pageshow',e=>{if(e.persisted)home()});addEventListener('storage',e=>{if(e.key===key)home()});
+</script></html>
