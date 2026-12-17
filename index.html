@@ -38,7 +38,7 @@ footer .btn{width:auto;margin:0;padding:8px;font-size:13px}footer{flex-wrap:wrap
 <div id="staffError" role="alert"></div>
 <button type="submit" class="btn hot">デモに入る</button>
 <button type="button" class="btn" onclick="document.querySelector('#staff').close()">キャンセル</button>
-</form></dialog><script src="jsQR.js"></script><link rel="preload" as="image" href="visitor.jpg?v=2"><script src="final.js"></script><script src="dig.js"></script><script src="scan.js?v=3"></script>
+</form></dialog><script src="jsQR.js"></script><link rel="preload" as="image" href="visitor.jpg?v=2"><script src="final.js?v=2"></script><script src="dig.js"></script><script src="scan.js?v=3"></script>
 <script>
 // 現地調整用。DEMO を false にすると実際のアンケートへ移動します。
 let DEMO=false; const survey='https://form.run/@hakodate-miraikids-survey-2026w';
@@ -125,11 +125,11 @@ function staffMenu(){
  (state.started?btn('デモの続きへ','home()'):'')+
  '<div class="paper">好きな場面から試せます。最後のナゾから始めると、デモ内の調査はすべて完了になります。</div>'+
  btn('No.01　足あとパズル','turnPuzzle(true)')+btn('No.05　化石発掘','excavate(true)')+btn('最後のナゾと登場演出','demoLast()')+
- btn('アンケートの練習','mock()')+btn('景品交換の練習','ticket()')+
+ btn('景品交換の練習','ticket()')+
  '<a target="_blank" rel="noopener" href="print.html">別画面でテストQRを表示</a><small>デモ内のカメラで読み取ってください。端末の標準カメラでは本番が開きます。</small><hr style="margin:28px 0 18px"><b>本番の記録管理</b><small>この端末の同じブラウザにある進捗・景品交換記録を消します。送信済みの回答は残ります。</small><button class="btn" style="background:#972e24;color:white" onclick="resetLive()">本番をリセットして最初から</button>')
 }
 function resetGame(){if(DEMO&&confirm('デモの記録を消しますか？')){clearRoute();state={f:[],d:[]};pick=[];save();intro()}}
-function intro(){page('<h2>６つの足あとに隠されたナゾ</h2>未来から挑戦状が届いたよ！<div class="paper">「みらい館の床に６つの足あとを用意したよ。全部調べたら、ぼくの名前がわかるかな？」</div>'+btn('調査をはじめる　→','home()','hot')+'<small>足あとはどの順で探してもOK。立ち止まってから操作してね。最後に来館アンケートに答えると、景品の引換画面が開きます。</small>'+(DEMO?'<p class="paper">デモ用の番号札を別の画面に表示し、「調査をはじめる」のあと、カメラボタンから読み取ってね。<a target="_blank" rel="noopener" href="print.html">テスト用QRを表示</a>アンケートは送信されません。</p>':''),true)}
+function intro(){page('<h2>６つの足あとに隠されたナゾ</h2>未来から挑戦状が届いたよ！<div class="paper">「みらい館の床に６つの足あとを用意したよ。全部調べたら、ぼくの名前がわかるかな？」</div>'+btn('調査をはじめる　→','home()','hot')+'<small>足あとはどの順で探してもOK。立ち止まってから操作してね。'+(DEMO?'デモではアンケートを省略して、景品交換を練習できます。':'最後に来館アンケートに答えると、景品の引換画面が開きます。')+'</small>'+(DEMO?'<p class="paper">デモ用の番号札を別の画面に表示し、「調査をはじめる」のあと、カメラボタンから読み取ってね。<a target="_blank" rel="noopener" href="print.html">テスト用QRを表示</a>アンケートは送信されません。</p>':''),true)}
 function home(){read();if(state.report)return ticket();if(state.final)return report();state.started=true;save();let n=state.d.length;page('<div class="tag">FIELD NOTES　 /　調査ファイル</div><div class="row"><b>足あとの調査</b><b>'+n+' / 6</b></div><div class="bar">'+order.map((_,j)=>'<i class="'+(j<n?'on':'')+'"></i>').join('')+'</div>'+(n<6?btn('カメラでQRを読み取る','scan()','hot'):'')+'<small>足あとをタップするとヒントが見られるよ。</small><div class="grid">'+paths.map((_,i)=>{let done=state.d.includes(i);return '<button class="tile '+(done?'ok':'')+'" onclick="spot('+i+')">No. '+num(i)+icon(i,'foot')+(done?'✓ 調査完了':state.f.includes(i)?'調査中':'さがす')+'</button>'}).join('')+'</div>'+(n===6?btn('最後のナゾを解く　→','pick=[];last()','hot'):'<div class="paper">🔒　あと'+(6-n)+'つで最後のナゾが開くよ</div>')+'<small>足あとのそばのQRを上のカメラボタンから読み取ろう。読み取れないときは、形を選んで４桁の番号を入力してね。<br>※ 形が見やすいように大きさをそろえています。</small>')}
 function turnPuzzle(practice=false){
  if(practice?!DEMO:!state.f.includes(0))return;
@@ -173,9 +173,7 @@ function discover(i){read();if(state.final)return home();state.started=true;if(!
 page('<center class="unlock"><div class="tag">FOOTPRINT　 /　'+num(i)+'</div>'+icon(i)+'<h2>足あとを発見！</h2><b>MISSION '+num(i)+'　解放！</b><p>'+['足あとを回して、かげに重ねよう！','たまごを探そう','暗号を解読せよ','ティラノサウルスの骨格を調べよう','化石をほり出そう！','小さな足あとを発見！'][i]+'</p>'+btn(i===0?'パズルをはじめる':i===4?'発掘をはじめる':quiz[i]?'問題にすすむ':'調査を完了する','spot('+i+')','hot')+'</center>')}
 function answer(k){if(quiz[current][2]===k)finish(current);else $('#msg').textContent='おしい！ もう一度見てみよう。'}
 function finish(i){read();if(!state.d.includes(i))state.d.push(i);save();spot(i)}
-function report(){page('<center class="tag">挑戦状の送り主</center><div class="slots">'+[...'ミラサウルス'].map(x=>'<b>'+x+'</b>').join('')+'</div><h2 style="margin-top:22px">最後の任務　調査報告</h2>６つの足あとを調べたね！ ここからはおうちの人と一緒に、今日の体験を教えてね。'+(DEMO?btn('デモのアンケートへ','mock()','hot'):'<a class="hot" href="'+survey+'" onclick="return openSurvey()">来館アンケートに答える</a><small>このまま同じブラウザで回答し、送信後に景品引換券を受付で見せてね。送信後に戻れないときは、再回答せずに受付へお声がけください。</small>'))}
-function mock(){if(DEMO)page('<h2>調査報告の練習</h2>楽しかったのはどれかな？<p>回答は保存・送信されません。</p>'+['足あと探し','暗号を解く','長さくらべ'].map(x=>btn(x+'　→','ticket()')).join(''))}
-function complete(){if(!state.final||!DEMO)return home();state.report=true;save();ticket()}
+function report(){if(DEMO)return ticket();page('<center class="tag">挑戦状の送り主</center><div class="slots">'+[...'ミラサウルス'].map(x=>'<b>'+x+'</b>').join('')+'</div><h2 style="margin-top:22px">最後の任務　調査報告</h2>６つの足あとを調べたね！ ここからはおうちの人と一緒に、今日の体験を教えてね。'+('<a class="hot" href="'+survey+'" onclick="return openSurvey()">来館アンケートに答える</a><small>このまま同じブラウザで回答し、送信後に景品引換券を受付で見せてね。送信後に戻れないときは、再回答せずに受付へお声がけください。</small>'))}
 function ticket(){if(DEMO)return page('<center><div class="seal">練習用<br>引換不可</div><h2>景品交換の練習</h2>'+btn('スタッフ用　交換の練習','practiceExchange()')+'</center>');page('<center><div class="tag">MISSION COMPLETE</div><div class="seal">恐竜調査隊<br>調査完了</div><h2>'+ (DEMO?'見本・引換不可':'はこだてみらい館')+'</h2>'+(state.used?'交換済み<br>'+state.used:'アンケートへのご協力ありがとうございました！<h2>景品引換券</h2>この画面を受付スタッフに見せてね。'+btn('スタッフ用　景品交換','exchange()'))+'</center>')}
 function practiceExchange(){if(DEMO&&confirm('練習用の引換券を交換済みにしますか？')&&confirm('景品をお渡ししましたか？（練習）'))page('<h2>交換済み（練習）</h2>'+btn('もう一度試す','ticket()'))}
 function exchange(){if(DEMO)return;read();if(!state.used&&confirm('受付スタッフ専用です。交換済みにしますか？')&&confirm('景品をお渡ししましたか？ 取り消せません。')){state.used=new Date().toLocaleString('ja-JP');save()}ticket()}
