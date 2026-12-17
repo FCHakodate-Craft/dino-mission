@@ -22,7 +22,7 @@ footer .btn{width:auto;margin:0;padding:8px;font-size:13px}footer{flex-wrap:wrap
 #staff input{width:100%;font-size:22px;text-align:center;letter-spacing:.3em}
 #staffError{color:#9b2718;min-height:1.6em}
 .previewBar{background:#ffcc64;text-align:center;color:#412913;padding:8px;font-size:14px;font-weight:bold}
-#dial{display:block;appearance:none;-webkit-appearance:none;touch-action:manipulation;user-select:none;width:min(74vw,34vh,285px);aspect-ratio:1;position:relative;margin:12px auto;border-radius:50%;border:5px solid #164d40;box-shadow:0 0 0 3px #c9bf9f,inset 0 0 0 10px #164d40;background:radial-gradient(circle,#fff8de 0 27%,#dbd3b5 27% 28%,#fff8de 28% 50%,#dbd3b5 50% 51%,#fff8de 51% 63%,transparent 63%),repeating-conic-gradient(#ffca67 0deg 2deg,#164d40 2deg 45deg)}
+#dial.turning .movingPrint{transition:none}#dial.turning{cursor:grabbing}#dial:active{transform:none}#dial .track{pointer-events:none}#dial{cursor:grab;display:block;appearance:none;-webkit-appearance:none;touch-action:none;user-select:none;width:min(74vw,34vh,285px);aspect-ratio:1;position:relative;margin:12px auto;border-radius:50%;border:5px solid #164d40;box-shadow:0 0 0 3px #c9bf9f,inset 0 0 0 10px #164d40;background:radial-gradient(circle,#fff8de 0 27%,#dbd3b5 27% 28%,#fff8de 28% 50%,#dbd3b5 50% 51%,#fff8de 51% 63%,transparent 63%),repeating-conic-gradient(#ffca67 0deg 2deg,#164d40 2deg 45deg)}
 #dial .track{position:absolute;inset:9%;width:82%;height:82%;margin:0;color:#304a48}
 #dial .movingPrint{color:#ff8b12;opacity:.84;transition:transform .2s ease-out,color .25s .2s}
 #dial.fit .movingPrint{color:#17d9b7;opacity:1;filter:drop-shadow(0 0 6px #39e5c4)}
@@ -142,14 +142,14 @@ function turnPuzzle(practice=false){
  <div id="spinText" role="status"></div>
  <div id="turnKeys"><button class="btn" id="ccw">↶ 左に回す</button><button class="btn" id="cw">↷ 右に回す</button></div>
  <div id="spinNext"></div>
- <small>丸いかかとの位置を見くらべてみよう。何回まわしても大丈夫！</small>`);
+ <small>指先やかかとをなぞって回そう。タップでも右に回るよ。</small>`);
  const dial=$('#dial'),foot=$('.movingPrint'),shadow=$('.shadowPrint'),msg=$('#spinText');
  function paint(){foot.style.transform='rotate('+angle+'deg)'}
  function start(){
   const r=rounds[round];angle=r.start;locked=false;dial.disabled=false;
   $('#spinRound').textContent=(round?'● ●　２問目　ななめに挑戦！':'● ○　１問目　まずは練習！');
   dial.classList.remove('fit');shadow.style.transform='rotate('+r.goal+'deg)';paint();
-  msg.textContent='足あとをタップすると右に回るよ！';
+  msg.textContent='足あとを指でくるっと回そう！';
   $('#spinNext').innerHTML='';$('#turnKeys').hidden=false
  }
  function rotateBy(dir){
@@ -163,7 +163,45 @@ function turnPuzzle(practice=false){
   $('#spinNext').innerHTML='<button class="btn hot" id="spinGo">'+(round?(practice?'もう一度練習する':'調査完了！　→'):'２問目へ　→')+'</button>';
   $('#spinGo').onclick=()=>{if(round&&!practice)return spot(0);round=1-round;start()}
  }
- dial.onclick=()=>rotateBy(1);$('#ccw').onclick=()=>rotateBy(-1);$('#cw').onclick=()=>rotateBy(1);start()
+ let drag=null;
+ function polar(e){
+  const x=e.clientX-drag.cx,y=e.clientY-drag.cy;
+  return Math.hypot(x,y)<drag.dead?null:Math.atan2(y,x)*180/Math.PI
+ }
+ dial.onpointerdown=e=>{
+  if(locked||drag||e.button!==0||e.isPrimary===false)return;
+  const box=dial.getBoundingClientRect();
+  drag={id:e.pointerId,cx:box.left+box.width/2,cy:box.top+box.height/2,dead:box.width*.07,x:e.clientX,y:e.clientY,base:angle,moved:false};
+  drag.prev=polar(e);
+  dial.setPointerCapture(e.pointerId);
+  dial.classList.add('turning')
+ };
+ dial.onpointermove=e=>{
+  if(!drag||drag.id!==e.pointerId)return;
+  if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6)return;
+  drag.moved=true;
+  const now=polar(e);
+  if(now!==null&&drag.prev!==null){
+   angle+=(now-drag.prev+540)%360-180;
+   paint();
+   msg.textContent='かげに重なったら指をはなそう！'
+  }
+  drag.prev=now
+ };
+ function release(e,cancel){
+  if(!drag||drag.id!==e.pointerId)return;
+  const d=drag;
+  drag=null;dial.classList.remove('turning');
+  if(cancel){angle=d.base;paint();msg.textContent='足あとを指でくるっと回そう！';return}
+  const step=rounds[round].step;
+  angle=d.moved?Math.round(angle/step)*step:d.base+step;
+  rotateBy(0)
+ }
+ dial.onpointerup=e=>release(e,false);
+ dial.onpointercancel=dial.onlostpointercapture=e=>release(e,true);
+ dial.onclick=e=>{if(!drag&&(!e||e.detail===0||!window.PointerEvent))rotateBy(1)};
+ $('#ccw').onclick=()=>{if(!drag)rotateBy(-1)};$('#cw').onclick=()=>{if(!drag)rotateBy(1)};start()
+
 }
 function spot(i){current=i;let html='<div class="tag">FOOTPRINT　 /　'+num(i)+'</div>'+icon(i);if(state.d.includes(i))return page(html+'<h2>調査完了！　No. '+num(i)+'</h2>'+clues[i]+btn('調査ファイルへ','home()','hot'));
 if(!state.f.includes(i))return page(html+'<h2>この足あとをさがせ！</h2>'+clues[i]+btn('カメラでQRを読み取る','scan()','hot')+'<div class="paper">見つけたらQRを読み取るか、番号札の調査コードを入れてね。<input aria-label="調査コード" id="code" placeholder="４桁の番号" inputmode="numeric" maxlength="4">'+btn('番号で登録','findCode()')+'</div>');
