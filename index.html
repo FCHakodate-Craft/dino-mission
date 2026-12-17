@@ -31,6 +31,19 @@ footer .btn{width:auto;margin:0;padding:8px;font-size:13px}footer{flex-wrap:wrap
 #turnKeys:not([hidden]){display:flex;gap:10px}
 #turnKeys button{font-size:17px;flex:1}
 @media(prefers-reduced-motion:reduce){#dial .movingPrint{transition:none}}
+.receipt{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:14px;background:#144439;color:white;border-radius:12px;margin-bottom:22px}
+.receipt strong{font-size:20px;color:#ffda87}
+.guidebook{background:#fffdf4;border:1px solid #d5c9a8;border-radius:20px;overflow:hidden;box-shadow:0 4px #ded4bc;margin:14px 0 26px}
+.guidebook img{width:100%;display:block}
+.guidebook section{padding:16px}
+.guidebook h2{font-size:26px;letter-spacing:.05em;margin:0}
+.guidebook dl{margin:10px 0}
+.guidebook dt{color:#934611;font-size:13px;font-weight:bold;letter-spacing:.08em}
+.guidebook dd{margin:0 0 10px}
+.replayChoice{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border-radius:14px;background:#fffdf4;border:1px solid #d0c4a7;padding:12px;margin:10px 0;box-shadow:0 3px #ded4bc}
+.replayChoice span{display:grid;place-items:center;background:#154c40;color:#ffda87;border-radius:12px;width:46px;height:46px;font-size:20px}
+.replayChoice:after{content:'›';margin-left:auto;font-size:22px}
+.replayChoice small{font-size:12px;font-weight:normal}
 </style><main></main>
 <dialog id="staff" aria-labelledby="staffTitle"><form id="staffForm">
 <h2 id="staffTitle">スタッフ用デモ</h2><label for="staffPin">6桁の暗証番号</label>
@@ -38,7 +51,7 @@ footer .btn{width:auto;margin:0;padding:8px;font-size:13px}footer{flex-wrap:wrap
 <div id="staffError" role="alert"></div>
 <button type="submit" class="btn hot">デモに入る</button>
 <button type="button" class="btn" onclick="document.querySelector('#staff').close()">キャンセル</button>
-</form></dialog><script src="jsQR.js"></script><link rel="preload" as="image" href="visitor.jpg?v=2"><script src="final.js?v=2"></script><script src="dig.js"></script><script src="scan.js?v=3"></script>
+</form></dialog><script src="jsQR.js"></script><link rel="preload" as="image" href="visitor.jpg?v=2"><script src="final.js?v=3"></script><script src="dig.js?v=2"></script><script src="scan.js?v=3"></script>
 <script>
 // 現地調整用。DEMO を false にすると実際のアンケートへ移動します。
 let DEMO=false; const survey='https://form.run/@hakodate-miraikids-survey-2026w';
@@ -67,8 +80,8 @@ const hero=`<div class="hero"><div class="tag">みらいde恐竜アドベンチ�
 <svg viewBox="0 0 400 140" preserveAspectRatio="none"><circle cx="304" cy="67" r="66" fill="#ffb244"/><path fill="#58917a" d="M0 100L130 50 192 95 270 33 291 33 369 91 400 54V140H0"/><path fill="#103930" d="M0 94Q92 74 167 107Q264 122 400 75V140H0 M263 110L275 72Q283 59 314 60Q307 50 326 45L352 49 367 60 364 67 341 63 358 71 351 74 328 68 317 81 327 88 318 86 313 84 297 94 309 112 320 115 297 117 280 93 256 112 268 116 242 117 257 91Q201 95 174 62Q213 83 257 71Z"/><path fill="#ffbd52" d="M331 52l6 1-4 3Z"/><path fill="#f6f1df" d="M0 126L59 130 103 123 156 132 230 127 285 131 355 122 400 127V140H0"/></svg></div>`;
 function page(html,banner=false){
  stopScan();
- const controls=DEMO?btn('デモメニュー','staffMenu()')+btn('デモ終了・本番へ','exitDemo()'):btn('調査ファイル','home()')+'<button class="staffEntry" onclick="staffLogin()">スタッフ用</button>';
- $('main').innerHTML='<header>はこだてみらい館 <b>'+(DEMO?'スタッフデモ':'DINO MISSION RALLY')+'</b></header>'+(DEMO?'<div class="previewBar">練習用 ｜ 回答送信なし・景品引換不可</div>':'')+(banner?hero:'')+'<article>'+(mem?'保存できません。通常ブラウザで開いてください。':'')+html+'<div id="msg" role="status"></div></article><footer>'+controls+'</footer>';
+ const controls=DEMO?btn('デモメニュー','staffMenu()')+btn('デモ終了・本番へ','exitDemo()'):btn(state.used?'図鑑・ゲーム':'調査ファイル','home()')+'<button class="staffEntry" onclick="staffLogin()">スタッフ用</button>';
+ $('main').innerHTML='<header>はこだてみらい館 <b>'+(DEMO?'スタッフデモ':'DINO MISSION RALLY')+'</b></header>'+(DEMO?'<div class="previewBar">練習用 ｜ 回答送信なし・景品引換不可</div>':'')+(banner?hero:'')+'<article>'+(canReplay()&&!html.includes('class="receipt"')?btn('‹ ゲーム一覧にもどる','book(true)'):'')+(mem?'保存できません。通常ブラウザで開いてください。':'')+html+'<div id="msg" role="status"></div></article><footer>'+controls+'</footer>';
  scrollTo(0,0)
 }
 const liveKey='hkm-dino26-false';
@@ -120,6 +133,7 @@ function demoLast(){
  state={started:true,f:[...order],d:[...order]};u.searchParams.delete('compare');last()
 }
 function staffMenu(){
+ bonusPreview=false;
  if(!DEMO)return;
  page('<h2>動作チェック</h2>デモの記録は終了・再読み込みで消えます。'+btn('最初から試す','resetGame()','hot')+
  (state.started?btn('デモの続きへ','home()'):'')+
@@ -131,11 +145,11 @@ function staffMenu(){
 function resetGame(){if(DEMO&&confirm('デモの記録を消しますか？')){clearRoute();state={f:[],d:[]};pick=[];save();intro()}}
 function intro(){page('<h2>６つの足あとに隠されたナゾ</h2>未来から挑戦状が届いたよ！<div class="paper">「みらい館の床に６つの足あとを用意したよ。全部調べたら、ぼくの名前がわかるかな？」</div>'+btn('調査をはじめる　→','home()','hot')+'<small>足あとはどの順で探してもOK。立ち止まってから操作してね。'+(DEMO?'デモではアンケートを省略して、景品交換を練習できます。':'最後に来館アンケートに答えると、景品の引換画面が開きます。')+'</small>'+(DEMO?'<p class="paper">デモ用の番号札を別の画面に表示し、「調査をはじめる」のあと、カメラボタンから読み取ってね。<a target="_blank" rel="noopener" href="print.html">テスト用QRを表示</a>アンケートは送信されません。</p>':''),true)}
 function home(){read();if(state.report)return ticket();if(state.final)return report();state.started=true;save();let n=state.d.length;page('<div class="tag">FIELD NOTES　 /　調査ファイル</div><div class="row"><b>足あとの調査</b><b>'+n+' / 6</b></div><div class="bar">'+order.map((_,j)=>'<i class="'+(j<n?'on':'')+'"></i>').join('')+'</div>'+(n<6?btn('カメラでQRを読み取る','scan()','hot'):'')+'<small>足あとをタップするとヒントが見られるよ。</small><div class="grid">'+paths.map((_,i)=>{let done=state.d.includes(i);return '<button class="tile '+(done?'ok':'')+'" onclick="spot('+i+')">No. '+num(i)+icon(i,'foot')+(done?'✓ 調査完了':state.f.includes(i)?'調査中':'さがす')+'</button>'}).join('')+'</div>'+(n===6?btn('最後のナゾを解く　→','pick=[];last()','hot'):'<div class="paper">🔒　あと'+(6-n)+'つで最後のナゾが開くよ</div>')+'<small>足あとのそばのQRを上のカメラボタンから読み取ろう。読み取れないときは、形を選んで４桁の番号を入力してね。<br>※ 形が見やすいように大きさをそろえています。</small>')}
-function turnPuzzle(practice=false){
- if(practice?!DEMO:!state.f.includes(0))return;
+function turnPuzzle(practice=false,replay=false){
+ if(replay?(!practice||!canReplay()):(practice?!DEMO:!state.f.includes(0)))return;
  const rounds=[{step:90,goal:0,start:180},{step:45,goal:45,start:-90}];
  let round=0,angle,locked;
- page(`<div class="tag">MISSION 01　 /　${practice?'練習モード':'足あとパズル'}</div>
+ page(`<div class="tag">MISSION 01　 /　${practice&&!replay?'練習モード':'足あとパズル'}</div>
  <h2>かげに ぴったり重ねよう！</h2>
  <div id="spinRound"></div>
  <button type="button" id="dial" aria-label="足あとを右に回す">${icon(0,'shadowPrint')}${icon(0,'movingPrint')}</button>
@@ -160,7 +174,7 @@ function turnPuzzle(practice=false){
   locked=true;dial.disabled=true;dial.classList.add('fit');$('#turnKeys').hidden=true;
   msg.textContent=round?'✦ ぴったり！ ２問とも正解！':'ぴったり！ 次は少しずつ回るよ。';
   if(round&&!practice){read();if(!state.d.includes(0))state.d.push(0);save()}
-  $('#spinNext').innerHTML='<button class="btn hot" id="spinGo">'+(round?(practice?'もう一度練習する':'調査完了！　→'):'２問目へ　→')+'</button>';
+  $('#spinNext').innerHTML='<button class="btn hot" id="spinGo">'+(round?(practice?'もう一度あそぶ':'調査完了！　→'):'２問目へ　→')+'</button>';
   $('#spinGo').onclick=()=>{if(round&&!practice)return spot(0);round=1-round;start()}
  }
  let drag=null;
@@ -212,8 +226,42 @@ page('<center class="unlock"><div class="tag">FOOTPRINT　 /　'+num(i)+'</div>'
 function answer(k){if(quiz[current][2]===k)finish(current);else $('#msg').textContent='おしい！ もう一度見てみよう。'}
 function finish(i){read();if(!state.d.includes(i))state.d.push(i);save();spot(i)}
 function report(){if(DEMO)return ticket();page('<center class="tag">挑戦状の送り主</center><div class="slots">'+[...'ミラサウルス'].map(x=>'<b>'+x+'</b>').join('')+'</div><h2 style="margin-top:22px">最後の任務　調査報告</h2>６つの足あとを調べたね！ ここからはおうちの人と一緒に、今日の体験を教えてね。'+('<a class="hot" href="'+survey+'" onclick="return openSurvey()">来館アンケートに答える</a><small>このまま同じブラウザで回答し、送信後に景品引換券を受付で見せてね。送信後に戻れないときは、再回答せずに受付へお声がけください。</small>'))}
-function ticket(){if(DEMO)return page('<center><div class="seal">練習用<br>引換不可</div><h2>景品交換の練習</h2>'+btn('スタッフ用　交換の練習','practiceExchange()')+'</center>');page('<center><div class="tag">MISSION COMPLETE</div><div class="seal">恐竜調査隊<br>調査完了</div><h2>'+ (DEMO?'見本・引換不可':'はこだてみらい館')+'</h2>'+(state.used?'交換済み<br>'+state.used:'アンケートへのご協力ありがとうございました！<h2>景品引換券</h2>この画面を受付スタッフに見せてね。'+btn('スタッフ用　景品交換','exchange()'))+'</center>')}
-function practiceExchange(){if(DEMO&&confirm('練習用の引換券を交換済みにしますか？')&&confirm('景品をお渡ししましたか？（練習）'))page('<h2>交換済み（練習）</h2>'+btn('もう一度試す','ticket()'))}
+let bonusPreview=false;
+function canReplay(){return DEMO?bonusPreview:Boolean(state.used&&state.report)}
+function book(games=false){
+ if(!canReplay())return;
+ const choice=(n,label,caption,action)=>`<button class="replayChoice" onclick="${action}"><span>${n}</span><div>${label}<small>${caption}</small></div></button>`;
+ page(`<div class="receipt"><strong>${DEMO?'交換済み（練習）':'景品交換済み'}</strong><small id="receiptTime"></small></div>
+ <div class="tag">DINO MISSION　 /　ひみつの図鑑</div>
+ <div class="guidebook">
+ <img src="visitor.jpg?v=2" width="1050" style="height:auto;aspect-ratio:5/4" alt="函館の夕焼けを背に、青く光る足あとを残して走るミラサウルス">
+ <section><h2>ミラサウルス</h2><small>はこだてみらい館オリジナルの架空の恐竜</small>
+ <dl><dt>どこから来たの？</dt><dd>未来の函館。みらい館に遊びにきて、６つの足あとに自分の名前をかくしたよ。</dd>
+ <dt>光るもようのひみつ</dt><dd>新しい発見をすると、体のもようが青く光るんだ。しっぽの先まで光ったら、大発見のしるし！</dd>
+ <dt>すきなあそび</dt><dd>足あとでナゾを出すこと。今度はきみの名前をかくしてみたいんだって。</dd></dl>
+ <b>絵の中の青い足あと、いくつ見つけた？</b><details><summary>答えを見る</summary>４つ！ 奥に行くほど小さく見えるね。</details></section></div>
+ <h2 id="again">もう一度あそぶ</h2>何度でも遊べるよ。景品の交換は１回だけだよ。
+ ${choice('01','足あとパズル','くるっと回して、かげに重ねよう','turnPuzzle(true,true)')}
+ ${choice('05','化石発掘','砂の下の骨を見つけよう','excavate(true,true)')}
+ ${choice('★','最後のナゾ','足あとを並べて、もう一度会おう','last(true)')}
+ ${choice('？','観察クイズ３問','たまご・暗号・恐竜の骨','bonusQuiz(1)')}
+ <small>同じ端末の同じブラウザでこのサイトを開くと、またここで遊べます。ブラウザの保存データを消すと記録も消えます。</small>
+ ${DEMO?btn('もう一度試す','ticket()'):''}`);
+ if(!DEMO)$('#receiptTime').textContent=state.used;
+ if(games)$('#again').scrollIntoView?.({block:'start'})
+}
+function bonusQuiz(i){
+ if(!canReplay())return;
+ const q=quiz[i],clue=['','🌿 🥚 🌿 🥚 🥚','◆ か　● せ　▲ き','ヒント　チョキを作ってみよう。'][i];
+ page(`<div class="tag">観察クイズ　${i} / 3</div><h2>${q[0].replace('02の番号札にある','').replace('足あと番号札の','下の').replace('ミニミニ恐竜博物館へ！ ','')}</h2><div class="paper">${clue}</div>${q[1].map((t,k)=>btn(t,'bonusAnswer('+i+','+k+')')).join('')}`)
+}
+function bonusAnswer(i,k){
+ if(!canReplay())return;
+ if(quiz[i][2]!==k){$('#msg').textContent='おしい！ もう一度考えてみよう。';return}
+ page('<h2>正解！</h2>'+['','葉っぱの間にたまごが３こ！','◆ ● ▲ の順で「かせき」だね。','ティラノサウルスの片方の前あしには、大きな指が２本あるよ。３問クリア！'][i]+(i<3?btn('次のクイズへ','bonusQuiz('+(i+1)+')','hot'):btn('もう一度あそぶ','bonusQuiz(1)','hot')))
+}
+function ticket(){bonusPreview=false;if(!DEMO&&canReplay())return book();if(DEMO)return page('<center><div class="seal">練習用<br>引換不可</div><h2>景品交換の練習</h2>'+btn('スタッフ用　交換の練習','practiceExchange()')+'</center>');page('<center><div class="tag">MISSION COMPLETE</div><div class="seal">恐竜調査隊<br>調査完了</div><h2>'+ (DEMO?'見本・引換不可':'はこだてみらい館')+'</h2>'+(state.used?'交換済み<br>'+state.used:'アンケートへのご協力ありがとうございました！<h2>景品引換券</h2>この画面を受付スタッフに見せてね。'+btn('スタッフ用　景品交換','exchange()'))+'</center>')}
+function practiceExchange(){if(DEMO&&confirm('練習用の引換券を交換済みにしますか？')&&confirm('景品をお渡ししましたか？（練習）')){bonusPreview=true;book()}}
 function exchange(){if(DEMO)return;read();if(!state.used&&confirm('受付スタッフ専用です。交換済みにしますか？')&&confirm('景品をお渡ししましたか？ 取り消せません。')){state.used=new Date().toLocaleString('ja-JP');save()}ticket()}
 let u=new URL(location.href),id=codes.indexOf(u.searchParams.get('spot')),back=u.searchParams.get('thanks')==='1';
 function clearRoute(){try{history.replaceState(null,'',location.pathname)}catch{}}
