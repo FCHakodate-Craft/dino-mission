@@ -1,0 +1,12 @@
+<!doctype html><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>調査番号札</title>
+<style>body{text-align:center;font-family:sans-serif;color:#123d31}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:4mm}article{border:2px dashed;padding:3mm;break-inside:avoid}svg{display:block;margin:auto;width:60mm}input{width:70%;padding:10px}@media print{nav{display:none}}@page{size:A4;margin:10mm}</style>
+<nav><h2>足あと調査 ｜ テスト用QR</h2>PCでこの画面を開いて、スマホのカメラで読み取ってください。<br>番号札を押して、同じ端末で解放の動きを試すこともできます。<p><a href="index.html">調査ファイルへ</a></p><details><summary>印刷・URL設定</summary><br><input id="url"><button onclick="draw()">作成</button><button onclick="print()">印刷</button></details></nav><section></section>
+<script src="qr.js"></script><script>
+const field=document.querySelector('input');if(location.protocol==='https:')field.value=new URL('index.html',location);
+function draw(){let dest=document.querySelector('section');dest.innerHTML='';if(!/^https:\/\/[^?# ]+\/index\.html$/.test(field.value.trim()))return alert('https から始まり /index.html で終わるURLを入力してください');let base=new URL(field.value.trim()).href;
+for(let [i,c] of ['', '4813','7269','3158','6427','8531','2674'].entries()){
+let q=new (require('./index'))(-1,0);q.addData(base+(i?'?spot='+c:''));q.make();let n=q.getModuleCount(),d='';
+for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))d+='M'+x+' '+y+'h1v1h-1z';
+dest.innerHTML+='<article><b>DINO MISSION　'+(i?'No. 0'+i:'START')+'</b><svg viewBox="-4 -4 '+(n+8)+' '+(n+8)+'"><path d="'+d+'"/></svg>'+(i?'調査コード　'+c:'６つの足あとをさがそう！')+'<br>'+(['','先のとんがりを見よう','🌿 🥚 🌿 🥚 🥚','◆ か　● せ　▲ き','ティラノサウルスの骨格を見よう','化石をほり出そう！','小さな足あとを発見！'][i])+'</article>'}
+document.querySelectorAll("article").forEach((el,i)=>{let a=document.createElement("a");a.href=base+(i?'?spot='+['','4813','7269','3158','6427','8531','2674'][i]:'');a.style="color:inherit;text-decoration:none";el.before(a);a.append(el)})}
+if(field.value)draw()</script>
