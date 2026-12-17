@@ -7,6 +7,6 @@ function draw(){let dest=document.querySelector('section');dest.innerHTML='';if(
 for(let [i,c] of ['', '4813','7269','3158','6427','8531','2674'].entries()){
 let q=new (require('./index'))(-1,0);q.addData(base+(i?'?spot='+c:''));q.make();let n=q.getModuleCount(),d='';
 for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))d+='M'+x+' '+y+'h1v1h-1z';
-dest.innerHTML+='<article><b>DINO MISSION　'+(i?'No. 0'+i:'START')+'</b><svg viewBox="-4 -4 '+(n+8)+' '+(n+8)+'"><path d="'+d+'"/></svg>'+(i?'調査コード　'+c:'６つの足あとをさがそう！')+'<br>'+(['','先のとんがりを見よう','🌿 🥚 🌿 🥚 🥚','◆ か　● せ　▲ き','ティラノサウルスの骨格を見よう','化石をほり出そう！','小さな足あとを発見！'][i])+'</article>'}
+dest.innerHTML+='<article><b>DINO MISSION　'+(i?'No. 0'+i:'START')+'</b><svg viewBox="-4 -4 '+(n+8)+' '+(n+8)+'"><path d="'+d+'"/></svg>'+(i?'調査コード　'+c:'６つの足あとをさがそう！')+'<br>'+(['','かかとの位置を見よう','🌿 🥚 🌿 🥚 🥚','◆ か　● せ　▲ き','ティラノサウルスの骨格を見よう','化石をほり出そう！','小さな足あとを発見！'][i])+'</article>'}
 document.querySelectorAll("article").forEach((el,i)=>{let a=document.createElement("a");a.href=base+(i?'?spot='+['','4813','7269','3158','6427','8531','2674'][i]:'');a.style="color:inherit;text-decoration:none";el.before(a);a.append(el)})}
 if(field.value)draw()</script>
