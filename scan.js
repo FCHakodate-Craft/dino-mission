@@ -7,7 +7,11 @@ function leaveScan(){stopScan();home()}
 function decodeTag(raw){
  try{
  const url=new URL(raw),target=new URL('index.html',location.href);
- if(url.origin!==target.origin||url.pathname!==target.pathname)return -1;
+ const folder=new URL('.',target).pathname;
+ const current=url.origin===target.origin&&[folder,folder+'index.html',folder.slice(0,-1)].includes(url.pathname);
+ const preview=url.origin==='https://dino-mission-hakodate.sakaco.chatgpt.site'&&['/','/index.html'].includes(url.pathname);
+ if(!current&&!preview)return -1;
+ if(!url.searchParams.has('spot'))return -2;
  return codes.indexOf(url.searchParams.get('spot'))
  }catch{return -1}
 }
@@ -21,14 +25,21 @@ async function scan(){
  if(session!==token){s.getTracks().forEach(t=>t.stop());return}
  stream=s;v.muted=true;v.srcObject=s;await v.play();if(session!==token)return;
  notice.textContent='オレンジの枠にQR全体を入れてね。';
- canvas.width=canvas.height=640;
+ let count=0;
+ setTimeout(()=>{
+ if(session===token&&notice.textContent.startsWith('オレンジ'))notice.textContent='QRを枠の中央に合わせ、少し離してみてね。下の４桁でも登録できます。'
+ },5500);
  function tick(){
  if(session!==token)return;
  try{let size=Math.min(v.videoWidth,v.videoHeight);
  if(size&&v.readyState>=2){
+ const zoom=++count%3===0;
+ if(zoom)size*=0.58;
+ const side=640;
+ if(canvas.width!==side||canvas.height!==side)canvas.width=canvas.height=side;
  ctx.drawImage(v,(v.videoWidth-size)/2,(v.videoHeight-size)/2,size,size,0,0,640,640);
- const qr=jsQR(ctx.getImageData(0,0,640,640).data,640,640,{inversionAttempts:'dontInvert'});
- if(qr){const i=decodeTag(qr.data);if(i>=0){stopScan();discover(i);return}notice.textContent='足あと番号札のQR（01〜06）をかざしてね。'}
+ const qr=jsQR(ctx.getImageData(0,0,640,640).data,640,640,{inversionAttempts:count%4===0?'attemptBoth':'dontInvert'});
+ if(qr){const i=decodeTag(qr.data);if(i>=0){stopScan();discover(i);return}notice.textContent=i===-2?'これはスタート用です。No.01〜06の足あとQRをかざしてね。':'QRを読み取りましたが、足あと用のコードと一致しません。下の４桁でも登録できます。'}
  }
  frame=setTimeout(tick,170)}catch(e){fail(e)}
  }
