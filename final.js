@@ -58,6 +58,6 @@ function reveal(){
  <img class="arrival" src="visitor.jpg?v=2" alt="函館の景色を背に、青く光る足あとを残して走るミラサウルス" style="width:100%;display:block;border-radius:16px">
  <div class="paper">「やあ、ぼくはミラサウルス！ 未来から遊びにきたんだ。６つの足あとにぼくの名前をかくしたのは、きみに見つけてほしかったからだよ！」</div>
  <small>新しい発見をすると、体のもようが青く光るよ。みらい館オリジナルの架空の恐竜です。</small>
- ${btn('最後の任務　調査報告へ →','report()','hot')}
+ ${btn(DEMO?'景品交換の練習へ →':'最後の任務　調査報告へ →','report()','hot')}
  ${DEMO?btn('もう一度並べ替える','last()'):''}`)
 }
