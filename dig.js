@@ -1,5 +1,5 @@
-function excavate(practice=false){
- page(`<div class="tag">MISSION 05　 /　${practice?'練習モード':'化石発掘'}</div>
+function excavate(practice=false,replay=false){
+ page(`<div class="tag">MISSION 05　 /　${practice&&!replay?'練習モード':'化石発掘'}</div>
  <h2>化石をほり出そう！</h2>
  <p id="tip">指で砂をなぞってみよう。<br>トントンとタップしてもほれるよ。</p>
  <div id="rock" style="position:relative;background:#704633;border:5px solid #533527;border-radius:20px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none">
@@ -54,7 +54,7 @@ function excavate(practice=false){
  $('#tip').innerHTML='スピノサウルスを発掘！<br>背中に帆（ほ）のように並ぶ長い骨を見てみよう。';
  $('#result').textContent='発掘成功！';
  if(!practice){read();if(!state.d.includes(4))state.d.push(4);save()}
- $('#reward').innerHTML=(practice?'練習なので調査記録は変わりません。':'No.05　調査クリア！')+btn(practice?'もう一度ほる':'調査ファイルへ',practice?'excavate(true)':'home()','hot')
+ $('#reward').innerHTML=(replay?'':practice?'練習なので調査記録は変わりません。':'No.05　調査クリア！')+btn(practice?'もう一度ほる':'調査ファイルへ',replay?'excavate(true,true)':practice?'excavate(true)':'home()','hot')
  }
  board.onpointerdown=e=>{if(active!==null||done)return;active=e.pointerId;prev=null;board.setPointerCapture(active);brush(e)};
  board.onpointermove=brush;
