@@ -31,7 +31,7 @@ footer .btn{width:auto;margin:0;padding:8px;font-size:13px}footer{flex-wrap:wrap
 #turnKeys:not([hidden]){display:flex;gap:10px}
 #turnKeys button{font-size:17px;flex:1}
 @media(prefers-reduced-motion:reduce){#dial .movingPrint{transition:none}}
-.receipt{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:14px;background:#144439;color:white;border-radius:12px;margin-bottom:22px}
+.receipt{text-align:center;line-height:1.5;padding:14px;background:#144439;color:white;border-radius:12px;margin-bottom:22px}
 .receipt strong{font-size:20px;color:#ffda87}
 .guidebook{background:#fffdf4;border:1px solid #d5c9a8;border-radius:20px;overflow:hidden;box-shadow:0 4px #ded4bc;margin:14px 0 26px}
 .guidebook img{width:100%;display:block}
@@ -226,12 +226,14 @@ page('<center class="unlock"><div class="tag">FOOTPRINT　 /　'+num(i)+'</div>'
 function answer(k){if(quiz[current][2]===k)finish(current);else $('#msg').textContent='おしい！ もう一度見てみよう。'}
 function finish(i){read();if(!state.d.includes(i))state.d.push(i);save();spot(i)}
 function report(){if(DEMO)return ticket();page('<center class="tag">挑戦状の送り主</center><div class="slots">'+[...'ミラサウルス'].map(x=>'<b>'+x+'</b>').join('')+'</div><h2 style="margin-top:22px">最後の任務　調査報告</h2>６つの足あとを調べたね！ ここからはおうちの人と一緒に、今日の体験を教えてね。'+('<a class="hot" href="'+survey+'" onclick="return openSurvey()">来館アンケートに答える</a><small>このまま同じブラウザで回答し、送信後に景品引換券を受付で見せてね。送信後に戻れないときは、再回答せずに受付へお声がけください。</small>'))}
-let bonusPreview=false;
+let bonusPreview=false,practiceTime='';
 function canReplay(){return DEMO?bonusPreview:Boolean(state.used&&state.report)}
 function book(games=false){
  if(!canReplay())return;
  const choice=(n,label,caption,action)=>`<button class="replayChoice" onclick="${action}"><span>${n}</span><div>${label}<small>${caption}</small></div></button>`;
- page(`<div class="receipt"><strong>${DEMO?'交換済み（練習）':'景品交換済み'}</strong><small id="receiptTime"></small></div>
+ page(`<div style="text-align:center"><div class="tag">MISSION COMPLETE</div>
+ <div class="seal">恐竜調査隊<br>調査完了</div></div>
+ <div class="receipt"><strong>${DEMO?'交換済み（練習）':'景品交換済み'}</strong><small>引換日時　<span id="receiptTime"></span></small></div>
  <div class="tag">DINO MISSION　 /　ひみつの図鑑</div>
  <div class="guidebook">
  <img src="visitor.jpg?v=2" width="1050" style="height:auto;aspect-ratio:5/4" alt="函館の夕焼けを背に、青く光る足あとを残して走るミラサウルス">
@@ -247,7 +249,7 @@ function book(games=false){
  ${choice('？','観察クイズ３問','たまご・暗号・恐竜の骨','bonusQuiz(1)')}
  <small>同じ端末の同じブラウザでこのサイトを開くと、またここで遊べます。ブラウザの保存データを消すと記録も消えます。</small>
  ${DEMO?btn('もう一度試す','ticket()'):''}`);
- if(!DEMO)$('#receiptTime').textContent=state.used;
+ $('#receiptTime').textContent=DEMO?practiceTime:state.used;
  if(games)$('#again').scrollIntoView?.({block:'start'})
 }
 function bonusQuiz(i){
@@ -261,7 +263,7 @@ function bonusAnswer(i,k){
  page('<h2>正解！</h2>'+['','葉っぱの間にたまごが３こ！','◆ ● ▲ の順で「かせき」だね。','ティラノサウルスの片方の前あしには、大きな指が２本あるよ。３問クリア！'][i]+(i<3?btn('次のクイズへ','bonusQuiz('+(i+1)+')','hot'):btn('もう一度あそぶ','bonusQuiz(1)','hot')))
 }
 function ticket(){bonusPreview=false;if(!DEMO&&canReplay())return book();if(DEMO)return page('<center><div class="seal">練習用<br>引換不可</div><h2>景品交換の練習</h2>'+btn('スタッフ用　交換の練習','practiceExchange()')+'</center>');page('<center><div class="tag">MISSION COMPLETE</div><div class="seal">恐竜調査隊<br>調査完了</div><h2>'+ (DEMO?'見本・引換不可':'はこだてみらい館')+'</h2>'+(state.used?'交換済み<br>'+state.used:'アンケートへのご協力ありがとうございました！<h2>景品引換券</h2>この画面を受付スタッフに見せてね。'+btn('スタッフ用　景品交換','exchange()'))+'</center>')}
-function practiceExchange(){if(DEMO&&confirm('練習用の引換券を交換済みにしますか？')&&confirm('景品をお渡ししましたか？（練習）')){bonusPreview=true;book()}}
+function practiceExchange(){if(DEMO&&confirm('練習用の引換券を交換済みにしますか？')&&confirm('景品をお渡ししましたか？（練習）')){practiceTime=new Date().toLocaleString('ja-JP');bonusPreview=true;book()}}
 function exchange(){if(DEMO)return;read();if(!state.used&&confirm('受付スタッフ専用です。交換済みにしますか？')&&confirm('景品をお渡ししましたか？ 取り消せません。')){state.used=new Date().toLocaleString('ja-JP');save()}ticket()}
 let u=new URL(location.href),id=codes.indexOf(u.searchParams.get('spot')),back=u.searchParams.get('thanks')==='1';
 function clearRoute(){try{history.replaceState(null,'',location.pathname)}catch{}}
