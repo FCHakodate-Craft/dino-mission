@@ -1,5 +1,5 @@
 const secret='ミラサウルス';
-function last(){
+function last(replay=false){
  const cards=[0,1,2,3,4,5],letter=i=>secret[order.indexOf(i)];
  let selected=-1,drag,won=false;
  page(`<div class="tag">FINAL MISSION　 /　最後のナゾ</div><h2>挑戦状を送ったのはだれ？</h2>
@@ -19,8 +19,8 @@ function last(){
  if(cards.every((i,j)=>i===order[j])){
  won=true;title.classList.add('shine');board.inert=true;
  guide.textContent='正解！　名前がわかったよ！';
- if(!u.searchParams.has('compare')){state.final=true;save()}
- setTimeout(()=>{if(board.isConnected)reveal()},1450)
+ if(!replay&&!u.searchParams.has('compare')){state.final=true;save()}
+ setTimeout(()=>{if(board.isConnected)reveal(replay)},1450)
  }else guide.textContent='入れ替えたよ！ たての数字を見くらべよう。'
  }
  function tap(j){
@@ -52,12 +52,12 @@ function last(){
  board.onclick=e=>{if(!won&&e.detail===0&&e.target.closest('button'))tap(+e.target.closest('button').dataset.j)};
  draw()
 }
-function reveal(){
+function reveal(replay=false){
  page(`<div class="tag" style="text-align:center">✦　MISSION CLEAR！　✦</div>
  <h2 style="text-align:center">ミラサウルスを発見！</h2>
  <img class="arrival" src="visitor.jpg?v=2" alt="函館の景色を背に、青く光る足あとを残して走るミラサウルス" style="width:100%;display:block;border-radius:16px">
  <div class="paper">「やあ、ぼくはミラサウルス！ 未来から遊びにきたんだ。６つの足あとにぼくの名前をかくしたのは、きみに見つけてほしかったからだよ！」</div>
  <small>新しい発見をすると、体のもようが青く光るよ。みらい館オリジナルの架空の恐竜です。</small>
- ${btn(DEMO?'景品交換の練習へ →':'最後の任務　調査報告へ →','report()','hot')}
- ${DEMO?btn('もう一度並べ替える','last()'):''}`)
+ ${replay?btn('もう一度並べ替える','last(true)','hot'):btn(DEMO?'景品交換の練習へ →':'最後の任務　調査報告へ →','report()','hot')}
+ ${DEMO&&!replay?btn('もう一度並べ替える','last()'):''}`)
 }
