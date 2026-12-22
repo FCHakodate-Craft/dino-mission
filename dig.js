@@ -54,7 +54,12 @@ function excavate(practice=false,replay=false){
  $('#tip').innerHTML='スピノサウルスを発掘！<br>背中に帆（ほ）のように並ぶ長い骨を見てみよう。';
  $('#result').textContent='発掘成功！';
  if(!practice){read();if(!state.d.includes(4))state.d.push(4);save()}
- $('#reward').innerHTML=(replay?'':practice?'練習なので調査記録は変わりません。':'No.05　調査クリア！')+btn(practice?'もう一度ほる':'調査ファイルへ',replay?'excavate(true,true)':practice?'excavate(true)':'home()','hot')
+ const next=btn(practice?'もう一度ほる':'調査ファイルへ',replay?'excavate(true,true)':practice?'excavate(true)':'home()','hot');
+ setTimeout(()=>{
+  if(!board.isConnected)return;
+  const bones='<div style="max-width:300px;margin:14px auto;background:#704633;border-radius:16px;overflow:hidden">'+$('#rock svg').outerHTML+'</div>';
+  quizWin(4,practice,replay,'スピノサウルスを発掘！<br>背中に帆（ほ）のように並ぶ長い骨を見てみよう。',bones+next)
+ },1400)
  }
  board.onpointerdown=e=>{if(active!==null||done)return;active=e.pointerId;prev=null;board.setPointerCapture(active);brush(e)};
  board.onpointermove=brush;
