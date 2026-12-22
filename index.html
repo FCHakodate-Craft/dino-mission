@@ -65,6 +65,14 @@ footer .btn{width:auto;margin:0;padding:8px;font-size:13px}footer{flex-wrap:wrap
 @keyframes spark{0%{opacity:0;transform:rotate(var(--a)) translateY(-48px) scale(.25)}45%{opacity:1;transform:rotate(var(--a)) translateY(-119px) scale(1.28)}100%{opacity:.85}}
 @keyframes lightUp{40%{color:white;text-shadow:0 0 18px #ffea9d;transform:scale(1.12)}}
 }
+.printRow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.printRow button{display:grid;justify-items:center;gap:12px;background:#fffaf0;border:2px solid #c3ac78;border-radius:16px;box-shadow:0 4px #c3ac78;padding:16px 6px 10px;color:#16483d;font-size:24px}
+.printRow button:disabled{opacity:.4;box-shadow:none}
+.printRow button:focus-visible{outline:3px solid #fb8726}
+.printRow button>svg,.printRow .model{display:block;width:88%;aspect-ratio:1;margin:auto}
+.printRow .model svg{display:block}
+#matchTip{color:#8d3713;font-weight:bold;margin:18px 0}
+.track.mystery{display:grid;place-items:center;font-size:48px;font-weight:bold;line-height:1}
 </style><main></main>
 <dialog id="staff" aria-labelledby="staffTitle"><form id="staffForm">
 <h2 id="staffTitle">スタッフ用デモ</h2><label for="staffPin">6桁の暗証番号</label>
@@ -77,7 +85,7 @@ footer .btn{width:auto;margin:0;padding:8px;font-size:13px}footer{flex-wrap:wrap
 // 現地調整用。DEMO を false にすると実際のアンケートへ移動します。
 let DEMO=false; const survey='https://form.run/@hakodate-miraikids-survey-2026w';
 const cm=[144,88,86,144,76,26], widths=[94,84,110,96,62,12], codes=['4813','7269','3158','6427','8531','2674'];
-const clues=['左右にひろがる太い３本。かかとも長いよ。','うしろにも小さなとんがりがあるよ。','横にひろく、王さまのかんむりみたい。','まんなかが太く長く、指のあいだに深いすきまが２つ。','細い３本が、フォークみたいにひろがるよ。','いちばん小さな足あと。先が２つに分かれているよ。'];
+const clues=['左右にひろがる太い３本。かかとも長いよ。','うしろにも小さなとんがりがあるよ。','横にひろく、王さまのかんむりみたい。','まんなかが太く長く、指のあいだに深いすきまが２つ。','細い３本が、フォークみたいにひろがるよ。','いちばん小さな足あとだよ。床をよく見て探そう。'];
 const paths=cm;
 const quiz=[
 null,
@@ -158,13 +166,13 @@ function staffMenu(){
  page('<h2>動作チェック</h2>デモの記録は終了・再読み込みで消えます。'+btn('最初から試す','resetGame()','hot')+
  (state.started?btn('デモの続きへ','home()'):'')+
  '<div class="paper">好きな場面から試せます。最後のナゾから始めると、デモ内の調査はすべて完了になります。</div>'+
- btn('No.01　足あとパズル','turnPuzzle(true)')+btn('No.02　たまご探し',"typedQuiz(1,'practice')")+btn('No.03　石板の暗号',"typedQuiz(2,'practice')")+btn('No.05　化石発掘' ,'excavate(true)')+btn('最後のナゾと登場演出','demoLast()')+
+ btn('No.01　足あとパズル','turnPuzzle(true)')+btn('No.02　たまご探し',"typedQuiz(1,'practice')")+btn('No.03　石板の暗号',"typedQuiz(2,'practice')")+btn('No.05　化石発掘' ,'excavate(true)')+btn('No.06　足あとくらべ',"matchPrint('practice')")+btn('最後のナゾと登場演出' ,'demoLast()')+
  btn('景品交換の練習','ticket()')+
  '<a target="_blank" rel="noopener" href="print.html">別画面でテストQRを表示</a><small>デモ内のカメラで読み取ってください。端末の標準カメラでは本番が開きます。</small><hr style="margin:28px 0 18px"><b>本番の記録管理</b><small>この端末の同じブラウザにある進捗・景品交換記録を消します。送信済みの回答は残ります。</small><button class="btn" style="background:#972e24;color:white" onclick="resetLive()">本番をリセットして最初から</button>')
 }
 function resetGame(){if(DEMO&&confirm('デモの記録を消しますか？')){clearRoute();state={f:[],d:[]};pick=[];save();intro()}}
 function intro(){page('<h2>６つの足あとに隠されたナゾ</h2>未来から挑戦状が届いたよ！<div class="paper">「みらい館の床に６つの足あとを用意したよ。全部調べたら、ぼくの名前がわかるかな？」</div>'+btn('調査をはじめる　→','home()','hot')+'<small>足あとはどの順で探してもOK。立ち止まってから操作してね。'+(DEMO?'デモではアンケートを省略して、景品交換を練習できます。':'最後に来館アンケートに答えると、景品の引換画面が開きます。')+'</small>'+(DEMO?'<p class="paper">デモ用の番号札を別の画面に表示し、「調査をはじめる」のあと、カメラボタンから読み取ってね。<a target="_blank" rel="noopener" href="print.html">テスト用QRを表示</a>アンケートは送信されません。</p>':''),true)}
-function home(){read();if(state.report)return ticket();if(state.final)return report();state.started=true;save();let n=state.d.length;page('<div class="tag">FIELD NOTES　 /　調査ファイル</div><div class="row"><b>足あとの調査</b><b>'+n+' / 6</b></div><div class="bar">'+order.map((_,j)=>'<i class="'+(j<n?'on':'')+'"></i>').join('')+'</div>'+(n<6?btn('カメラでQRを読み取る','scan()','hot'):'')+'<small>足あとをタップするとヒントが見られるよ。</small><div class="grid">'+paths.map((_,i)=>{let done=state.d.includes(i);return '<button class="tile '+(done?'ok':'')+'" onclick="spot('+i+')">No. '+num(i)+icon(i,'foot')+(done?'✓ 調査完了':state.f.includes(i)?'調査中':'さがす')+'</button>'}).join('')+'</div>'+(n===6?btn('最後のナゾを解く　→','pick=[];last()','hot'):'<div class="paper">🔒　あと'+(6-n)+'つで最後のナゾが開くよ</div>')+'<small>足あとのそばのQRを上のカメラボタンから読み取ろう。読み取れないときは、形を選んで４桁の番号を入力してね。<br>※ 形が見やすいように大きさをそろえています。</small>')}
+function home(){read();if(state.report)return ticket();if(state.final)return report();state.started=true;save();let n=state.d.length;page('<div class="tag">FIELD NOTES　 /　調査ファイル</div><div class="row"><b>足あとの調査</b><b>'+n+' / 6</b></div><div class="bar">'+order.map((_,j)=>'<i class="'+(j<n?'on':'')+'"></i>').join('')+'</div>'+(n<6?btn('カメラでQRを読み取る','scan()','hot'):'')+'<small>足あとをタップするとヒントが見られるよ。</small><div class="grid">'+paths.map((_,i)=>{let done=state.d.includes(i);return '<button class="tile '+(done?'ok':'')+'" onclick="spot('+i+')">No. '+num(i)+clueIcon(i,'foot')+(done?'✓ 調査完了':state.f.includes(i)?'調査中':'さがす')+'</button>'}).join('')+'</div>'+(n===6?btn('最後のナゾを解く　→','pick=[];last()','hot'):'<div class="paper">🔒　あと'+(6-n)+'つで最後のナゾが開くよ</div>')+'<small>足あとのそばのQRを上のカメラボタンから読み取ろう。読み取れないときは、形を選んで４桁の番号を入力してね。<br>※ 形が見やすいように大きさをそろえています。</small>')}
 function turnPuzzle(practice=false,replay=false){
  if(replay?(!practice||!canReplay()):(practice?!DEMO:!state.f.includes(0)))return;
  const rounds=[{step:90,goal:0,start:180},{step:45,goal:45,start:-90}];
@@ -269,17 +277,50 @@ function typedQuiz(i,mode='play'){
   }
   done=true;field.blur();
   if(!practice&&!replay){read();if(!state.d.includes(i))state.d.push(i);save()}
-  const stars=Array.from({length:14},(_,j)=>`<i aria-hidden="true" style="--a:${360*j/14}deg;--wait:${j%3*.09}s">✦</i>`).join('');
   const next=replay?btn('次のクイズへ','bonusQuiz('+(i+1)+')','hot'):practice?btn('もう一度試す',"typedQuiz("+i+",'practice')",'hot'):btn('調査ファイルへ','home()','hot');
-  page(`<div class="win" role="status"><strong>${replay?'観察クイズ':practice?'スタッフ練習':'MISSION '+num(i)+' CLEAR!'}</strong><div class="prize">${icon(i,'mark')}${stars}</div><h2>正解！</h2>${egg?'白いたまごは３こ！':'◆ ● ▲ は「かせき（化石）」！'}${practice||replay?'':'<br>No. '+num(i)+'　調査完了！'}</div>`+next)
+  quizWin(i,practice,replay,egg?'白いたまごは３こ！':'◆ ● ▲ は「かせき（化石）」！',next)
  }
 }
-function spot(i){current=i;let html='<div class="tag">FOOTPRINT　 /　'+num(i)+'</div>'+icon(i);if(state.d.includes(i))return page(html+'<h2>調査完了！　No. '+num(i)+'</h2>'+clues[i]+btn('調査ファイルへ','home()','hot'));
+function quizWin(i,practice,replay,message,next){
+  const stars=Array.from({length:14},(_,j)=>`<i aria-hidden="true" style="--a:${360*j/14}deg;--wait:${j%3*.09}s">✦</i>`).join('');
+  page(`<div class="win" role="status"><strong>${replay?'観察クイズ':practice?'スタッフ練習':'MISSION '+num(i)+' CLEAR!'}</strong><div class="prize">${icon(i,'mark')}${stars}</div><h2>正解！</h2>${message}${practice||replay?'':'<br>No. '+num(i)+'　調査完了！'}</div>`+next)
+}
+function clueIcon(i,size='big'){
+ if(i!==5||state.d.includes(5))return icon(i,size);
+ return '<span class="track mystery '+size+'" aria-hidden="true">？</span>'
+}
+function matchPrint(mode='play'){
+ const replay=mode==='replay',practice=mode==='practice';
+ if(replay?!canReplay():practice?!DEMO:!state.f.includes(5)||state.d.includes(5))return;
+ const svg=body=>'<svg aria-hidden="true" viewBox="0 0 100 100" fill="currentColor">'+body+'</svg>';
+ const paw=svg('<ellipse cx="18" cy="41" rx="10" ry="14" transform="rotate(-25 18 41)"/><ellipse cx="38" cy="24" rx="10" ry="15"/><ellipse cx="62" cy="24" rx="10" ry="15"/><ellipse cx="82" cy="41" rx="10" ry="14" transform="rotate(25 82 41)"/><path d="M50 44Q61 43 68 55C95 78 79 98 61 89Q50 84 39 89C21 98 5 78 32 55Q39 43 50 44Z"/>');
+ const human=svg('<ellipse cx="31" cy="13" rx="9" ry="11"/><ellipse cx="48" cy="11" rx="6" ry="8"/><ellipse cx="61" cy="14" rx="5" ry="7"/><ellipse cx="72" cy="19" rx="4.6" ry="6"/><ellipse cx="81" cy="27" rx="4" ry="5"/><path d="M33 29C49 20 83 29 76 47C69 66 66 69 66 81C66 103 33 102 35 83C38 62 43 65 29 50Q20 37 33 29Z"/>');
+ const options=[{pic:icon(5,'model'),alt:'先が２つに分かれた足あと',correct:true},{pic:paw,alt:'動物の肉球'},{pic:human,alt:'人の足のうら'}];
+ for(let j=2;j>0;j--){const k=Math.floor(Math.random()*(j+1));[options[j],options[k]]=[options[k],options[j]]}
+ page('<div class="tag">MISSION 06　 /　足あとくらべ</div><h2>'+(replay?'いちばん小さな足あと、覚えてる？':'床の小さな足あとと、同じ形はどれ？')+'</h2><p>向きがちがっても、形は同じだよ。１つタップしてね。</p><div class="printRow">'+options.map(({pic,alt},j)=>'<button type="button" aria-label="'+'①②③'[j]+' '+alt+'" id="print'+j+'">'+pic+'<b>'+'①②③'[j]+'</b></button>').join('')+'</div><p id="matchTip" role="status"></p><details><summary>ヒントを見る</summary>先が２つに分かれているよ。</details>');
+ let done=false;
+ options.forEach((item,j)=>{
+  const tile=$('#print'+j);
+  tile.onclick=()=>{
+   if(done)return;
+   if(!item.correct){
+    $('#matchTip').textContent='これは'+item.alt+'だね。もう一度、足あとの先を見てみよう！';
+    tile.disabled=true;return
+   }
+   done=true;
+   if(!practice&&!replay){read();if(!state.d.includes(5))state.d.push(5);save()}
+   const next=replay?btn('もう一度あそぶ',"matchPrint('replay')",'hot'):practice?btn('もう一度試す',"matchPrint('practice')",'hot'):btn('調査ファイルへ','home()','hot');
+   quizWin(5,practice,replay,'小さな足あとを見分けたね！',next)
+  }
+ })
+}
+
+function spot(i){current=i;let html='<div class="tag">FOOTPRINT　 /　'+num(i)+'</div>'+clueIcon(i);if(state.d.includes(i))return page(html+'<h2>調査完了！　No. '+num(i)+'</h2>'+clues[i]+btn('調査ファイルへ','home()','hot'));
 if(!state.f.includes(i))return page(html+'<h2>この足あとをさがせ！</h2>'+clues[i]+btn('カメラでQRを読み取る','scan()','hot')+'<div class="paper">見つけたらQRを読み取るか、番号札の調査コードを入れてね。<input aria-label="調査コード" id="code" placeholder="４桁の番号" inputmode="numeric" maxlength="4">'+btn('番号で登録','findCode()')+'</div>');
-if(i===1||i===2)return typedQuiz(i);if(i===0)return turnPuzzle();if(i===4)return excavate();let q=quiz[i];if(!q)return finish(i);page(html+'<h2>'+q[0]+'</h2>'+q[1].map((t,k)=>btn(t,'answer('+k+')')).join('')+'<details><summary>ヒントを見る</summary>'+q[3]+'</details>'+(DEMO?'<small>デモ用の手がかり　'+['','葉・卵・葉・卵・卵','◆か ●せ ▲き','大きな指は２本'][i]+'</small>':''))}
+if(i===5)return matchPrint();if(i===1||i===2)return typedQuiz(i);if(i===0)return turnPuzzle();if(i===4)return excavate();let q=quiz[i];if(!q)return home();page(html+'<h2>'+q[0]+'</h2>'+q[1].map((t,k)=>btn(t,'answer('+k+')')).join('')+'<details><summary>ヒントを見る</summary>'+q[3]+'</details>'+(DEMO?'<small>デモ用の手がかり　'+['','葉・卵・葉・卵・卵','◆か ●せ ▲き','大きな指は２本'][i]+'</small>':''))}
 function findCode(){let i=codes.indexOf($('#code').value.normalize('NFKC'));if(i<0)return $('#msg').textContent='番号札をもう一度見てね。';discover(i)}
 function discover(i){read();if(state.final)return home();state.started=true;if(!state.f.includes(i))state.f.push(i);save();if(state.d.includes(i))return spot(i);
-page('<center class="unlock"><div class="tag">FOOTPRINT　 /　'+num(i)+'</div>'+icon(i)+'<h2>足あとを発見！</h2><b>MISSION '+num(i)+'　解放！</b><p>'+['足あとを回して、かげに重ねよう！','たまごを探そう','暗号を解読せよ','ティラノサウルスの骨格を調べよう','化石をほり出そう！','小さな足あとを発見！'][i]+'</p>'+btn(i===0?'パズルをはじめる':i===4?'発掘をはじめる':quiz[i]?'問題にすすむ':'調査を完了する','spot('+i+')','hot')+'</center>')}
+page('<center class="unlock"><div class="tag">FOOTPRINT　 /　'+num(i)+'</div>'+clueIcon(i)+'<h2>足あとを発見！</h2><b>MISSION '+num(i)+'　解放！</b><p>'+['足あとを回して、かげに重ねよう！','たまごを探そう','暗号を解読せよ','ティラノサウルスの骨格を調べよう','化石をほり出そう！','小さな足あとと同じ形を探そう！'][i]+'</p>'+btn(i===0?'パズルをはじめる':i===4?'発掘をはじめる':'問題にすすむ','spot('+i+')','hot')+'</center>')}
 function answer(k){if(current!==3)return;if(quiz[current][2]===k)finish(current);else $('#msg').textContent='おしい！ もう一度見てみよう。'}
 function finish(i){read();if(!state.d.includes(i))state.d.push(i);save();spot(i)}
 function report(){if(DEMO)return ticket();page('<center class="tag">挑戦状の送り主</center><div class="slots">'+[...'ミラサウルス'].map(x=>'<b>'+x+'</b>').join('')+'</div><h2 style="margin-top:22px">最後の任務　調査報告</h2>６つの足あとを調べたね！ ここからはおうちの人と一緒に、今日の体験を教えてね。'+('<a class="hot" href="'+survey+'" onclick="return openSurvey()">来館アンケートに答える</a><small>このまま同じブラウザで回答し、送信後に景品引換券を受付で見せてね。送信後に戻れないときは、再回答せずに受付へお声がけください。</small>'))}
@@ -302,7 +343,8 @@ function book(games=false){
  <h2 id="again">もう一度あそぶ</h2>何度でも遊べるよ。景品の交換は１回だけだよ。
  ${choice('01','足あとパズル','くるっと回して、かげに重ねよう','turnPuzzle(true,true)')}
  ${choice('05','化石発掘','砂の下の骨を見つけよう','excavate(true,true)')}
- ${choice('★','最後のナゾ','足あとを並べて、もう一度会おう','last(true)')}
+ ${choice('06','足あとくらべ','３つの中から見つけよう',"matchPrint('replay')")}
+ ${choice('★' ,'最後のナゾ','足あとを並べて、もう一度会おう','last(true)')}
  ${choice('？','観察クイズ３問','たまご・暗号・恐竜の骨','bonusQuiz(1)')}
  <small>同じ端末の同じブラウザでこのサイトを開くと、またここで遊べます。ブラウザの保存データを消すと記録も消えます。</small>
  ${DEMO?btn('もう一度試す','ticket()'):''}`);
@@ -329,7 +371,7 @@ function startHere(i){clearRoute();discover(i)}
 function welcome(i){
  page(`<div style="background:#164d40;color:#fff7dc;border-radius:18px;padding:18px;text-align:center">
  <div class="tag" style="color:#ffbd54">DINO MISSION RALLY</div>
- <div style="background:#ffbd54;color:#164d40;width:100px;border-radius:50%;margin:12px auto;padding:12px">${icon(i,'foot')}</div>
+ <div style="background:#ffbd54;color:#164d40;width:100px;border-radius:50%;margin:12px auto;padding:12px">${clueIcon(i,'foot')}</div>
  <b>足あと No. ${num(i)}</b><h2 style="margin:0">１つ目を見つけたよ！</h2></div>
  <p style="margin:16px 0 0">未来から挑戦状が届いたよ！ ６つの足あとを調べて、挑戦状を送った恐竜の名前を見つけよう！</p>
  <div class="paper"><b>ここから参加できるよ</b><br>① 今見つけた足あとに挑戦！<br>② 残り５つは好きな順に探して、サイトのカメラでQRを読み取ろう。<br>③ 最後のナゾを解いたら、おうちの人と来館アンケートに答えよう。</div>
