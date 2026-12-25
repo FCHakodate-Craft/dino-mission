@@ -122,9 +122,9 @@ function page(html,banner=false){
  scrollTo(0,0)
 }
 const liveKey='hkm-dino26-false';
-let resetTarget=null;
+let resetTarget=null, extraRequest=null;
 function staffLogin(){
- resetTarget=null;$('#staffTitle').textContent='スタッフ用デモ';$('#staffForm button').textContent='デモに入る';
+ extraRequest=null;resetTarget=null;$('#staffTitle').textContent='スタッフ用デモ';$('#staffForm button').textContent='デモに入る';
  $('#staffPin').value='';$('#staffError').textContent='';$('#staff').showModal()
 }
 function resetLive(){
@@ -133,7 +133,7 @@ function resetLive(){
  const raw=localStorage.getItem(liveKey);
  if(!raw)return alert('このブラウザに本番の記録はありません。');
  const saved=JSON.parse(raw);
- const status=saved.used?'景品交換済み（'+saved.used+'）':saved.report?'引換券発行済み':saved.final?'最後のナゾをクリア済み':'調査済み '+(saved.d||[]).length+' / 6';
+ const status=saved.used?'景品交換済み '+(1+(saved.extraTimes||[]).length)+'人分'+(saved.extra?'・追加手続き中':''):saved.report?'引換券発行済み':saved.final?'最後のナゾをクリア済み':'調査済み '+(saved.d||[]).length+' / 6';
  if(!confirm('本番の記録を削除しますか？\n現在の状態：'+status+'\nこのブラウザの進捗と景品交換の記録が消えます。交換済みでも再参加できるようになります。送信済みの回答は残ります。'))return;
  staffLogin();resetTarget=raw;
  $('#staffTitle').textContent='本番の記録を削除';
@@ -143,15 +143,20 @@ function resetLive(){
 function exitDemo(){stopScan();location.replace(location.pathname)}
 async function unlock(e){
  e.preventDefault();
+ const request=extraRequest;
  const field=$('#staffPin'),error=$('#staffError'),dialog=$('#staff');
  const pin=field.value.normalize('NFKC');field.value='';
  try{
  const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('hkm26.staff:'+pin));
- if(!dialog.open)return;
+ if(!dialog.open||request!==extraRequest)return;
  if(Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('')!=='6bc8a78e35c9c6be1a3df55fd0e2caba9b7904fb06d1253bbf2b051ef938de6a'){
  error.textContent='暗証番号を確認してください。';field.focus();return
  }
  }catch{error.textContent='HTTPSで開き直してください。';return}
+ if(request!==null){
+  extraRequest=null;dialog.close();
+  return launchExtra(request)
+ }
  if(DEMO&&resetTarget!==null){
  try{
  if(localStorage.getItem(liveKey)!==resetTarget){dialog.close();return alert('別の画面で記録が変わりました。再確認してください。')}
@@ -348,12 +353,75 @@ function answer(k,practice=false){
 function report(){if(DEMO)return ticket();page('<center class="tag">挑戦状の送り主</center><div class="slots">'+[...'ミラサウルス'].map(x=>'<b>'+x+'</b>').join('')+'</div><h2 style="margin-top:22px">最後の任務　調査報告</h2>６つの足あとを調べたね！ ここからはおうちの人と一緒に、今日の体験を教えてね。'+('<a class="hot" href="'+survey+'" onclick="return openSurvey()">来館アンケートに答える</a><small>このまま同じブラウザで回答し、送信後に景品引換券を受付で見せてね。送信後に戻れないときは、再回答せずに受付へお声がけください。</small>'))}
 let bonusPreview=false,practiceTime='';
 function canReplay(){return DEMO?bonusPreview:Boolean(state.used&&state.report)}
+// Keep the original receipt in state.used for compatibility with existing visitors.
+function siblingCount(){return 1+(state.extraTimes||[]).length}
+function eligibleFamily(){
+ return !DEMO&&state.started&&state.used&&state.report&&state.final&&state.surveyOpened&&order.every(i=>state.d.includes(i))
+}
+function familyReceipt(voucherOnly=false){
+ if(DEMO)return '';
+ const count=siblingCount(),next=count+1;
+ const history=(state.extraTimes||[]).map((time,i)=>'<small>'+(i+2)+'人目　引換日時　'+String(time).replace(/[<>&]/g,'')+'</small>').join('');
+ const rows=history?'<div class="receipt"><strong>追加分の交換履歴</strong>'+history+'</div>':'';
+ if(!eligibleFamily())return rows;
+ if(state.extra?.phase==='ready'){
+  if(!voucherOnly)return rows;
+  return '<div class="paper" style="text-align:center;border:3px solid #e79a23"><div class="tag">追加分　／　'+next+'人目</div><h2>景品引換券</h2>この画面を受付スタッフに見せてね。'+btn('スタッフ用　景品交換','redeemExtra('+next+')','hot')+'</div>'
+ }
+ const waiting=state.extra?.phase==='open';
+ return rows+'<div class="paper"><b>ごきょうだいと参加した方へ</b><small>'+
+ (waiting?next+'人目の回答待ちです。送信済みで引換券が出ない場合は、再回答せず受付へお知らせください。':'一緒に参加したお子さまの分は、受付でお声がけください。お子さまごとに感想をお聞かせください。')+
+ '</small>'+btn(waiting?'スタッフ用　追加アンケートを再開':'スタッフ用　追加のアンケート','requestExtra()')+'</div>'
+}
+function requestExtra(){
+ read();
+ if(!eligibleFamily()||state.extra?.phase==='ready')return home();
+ staffLogin();extraRequest={n:siblingCount()+1,first:state.used};
+ $('#staffTitle').textContent=extraRequest.n+'人目の追加アンケート';
+ $('#staffForm button').textContent='アンケートを開く'
+}
+function commitFamily(before){
+ try{
+  const saved=JSON.stringify(state);
+  localStorage.setItem(key,saved);
+  if(localStorage.getItem(key)!==saved)throw Error();
+  return true
+ }catch{
+  state=JSON.parse(before);
+  alert('記録を保存できませんでした。再回答・再引換はせず、この画面でスタッフにご相談ください。');
+  return false
+ }
+}
+function launchExtra(request){
+ read();
+ if(mem)return alert('記録を保存できません。受付スタッフにお知らせください。');
+ if(!eligibleFamily()||state.used!==request.first||siblingCount()+1!==request.n||state.extra?.phase==='ready')return home();
+ const before=JSON.stringify(state);
+ state.extra={n:request.n,phase:'open'};
+ if(!commitFamily(before))return;
+ book();location.assign(survey)
+}
+function redeemExtra(n){
+ read();
+ const ready=()=>eligibleFamily()&&state.extra?.phase==='ready'&&state.extra.n===n&&n===siblingCount()+1;
+ if(!ready())return home();
+ const before=JSON.stringify(state);
+ if(!confirm('受付スタッフ専用です。'+n+'人目の景品を交換済みにしますか？')||
+    !confirm(n+'人目の景品をお渡ししましたか？ 取り消せません。'))return;
+ read();
+ if(!ready()||before!==JSON.stringify(state))return home();
+ state.extraTimes=[...(state.extraTimes||[]),new Date().toLocaleString('ja-JP')];
+ delete state.extra;
+ if(commitFamily(before))ticket()
+}
 function book(games=false){
  if(!canReplay())return;
  const choice=(n,label,caption,action)=>`<button class="replayChoice" onclick="${action}"><span>${n}</span><div>${label}<small>${caption}</small></div></button>`;
  page(`<div style="text-align:center"><div class="tag">MISSION COMPLETE</div>
  <div class="seal">恐竜調査隊<br>調査完了</div></div>
- <div class="receipt"><strong>${DEMO?'交換済み（練習）':'景品交換済み'}</strong><small>引換日時　<span id="receiptTime"></span></small></div>
+ ${!DEMO&&state.extra?.phase==='ready'?familyReceipt(true):''}
+ <div class="receipt"><strong>${DEMO?'交換済み（練習）':'景品交換済み（１人目）'}</strong><small>引換日時　<span id="receiptTime"></span></small></div>
+ ${familyReceipt()}
  <div class="tag">DINO MISSION　 /　ひみつの図鑑</div>
  <div class="guidebook">
  <img src="visitor.jpg?v=2" width="1050" style="height:auto;aspect-ratio:5/4" alt="函館の夕焼けを背に、青く光る足あとを残して走るミラサウルス">
@@ -362,7 +430,7 @@ function book(games=false){
  <dt>光るもようのひみつ</dt><dd>新しい発見をすると、体のもようが青く光るんだ。しっぽの先まで光ったら、大発見のしるし！</dd>
  <dt>すきなあそび</dt><dd>足あとでナゾを出すこと。今度はきみの名前をかくしてみたいんだって。</dd></dl>
  <b>絵の中の青い足あと、いくつ見つけた？</b><details><summary>答えを見る</summary>４つ！ 奥に行くほど小さく見えるね。</details></section></div>
- <h2 id="again">もう一度あそぶ</h2>何度でも遊べるよ。景品の交換は１回だけだよ。
+ <h2 id="again">もう一度あそぶ</h2>何度でも遊べるよ。景品の交換は参加した人ひとりにつき１回だよ。
  ${choice('01','足あとパズル','くるっと回して、かげに重ねよう','turnPuzzle(true,true)')}
  ${choice('05','化石発掘','砂の下の骨を見つけよう','excavate(true,true)')}
  ${choice('06','足あとくらべ','３つの中から見つけよう',"matchPrint('replay')")}
@@ -406,6 +474,14 @@ function welcome(i){
 function thankYou(){
  read();
  if(!DEMO && state.final && state.surveyOpened && order.every(i=>state.d.includes(i))){
+   if(state.used){
+    if(eligibleFamily()&&state.extra?.phase==='open'&&state.extra.n===siblingCount()+1){
+     const before=JSON.stringify(state);
+     state.extra.phase='ready';
+     if(!commitFamily(before))return page('<h2>ご回答ありがとうございました</h2>再回答せず、この画面を受付でお見せください。')
+    }
+    clearRoute();return ticket()
+   }
    state.report=true;save();clearRoute();return ticket()
  }
  page('<h2>ご回答ありがとうございました</h2><div class="paper">いただいたご意見は、今後の施設運営に役立ててまいります。</div>この画面を閉じてください。<p><small>DINO MISSION RALLYをクリアした方で、景品交換画面が開かない場合は、再回答せず、この画面を受付でお見せください。</small></p>');
